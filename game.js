@@ -1,10 +1,12 @@
 const bins = [
-  { color: "Azul", material: "papel e papelão", paint: "#1762b0", items: [["📰","Jornal"],["📦","Caixa de papelão"]] },
-  { color: "Vermelha", material: "plástico", paint: "#b92f3f", items: [["🧴","Frasco de xampu"],["🥤","Copo plástico"]] },
-  { color: "Verde", material: "vidro", paint: "#14734a", items: [["🍾","Garrafa de vidro"],["🫙","Pote de vidro"]] },
-  { color: "Amarela", material: "metal", paint: "#efb827", ink: "#422f04", items: [["🥫","Lata de milho"],["🔑","Chave de metal"]] },
+  { color: "Azul", material: "papel e papelão", paint: "#1762b0", items: ["Jornal", "Caixa de papelão"] },
+  { color: "Vermelha", material: "plástico", paint: "#b92f3f", items: ["Frasco de xampu", "Copo plástico"] },
+  { color: "Verde", material: "vidro", paint: "#14734a", items: ["Garrafa de vidro", "Pote de vidro"] },
+  { color: "Amarela", material: "metal", paint: "#efb827", ink: "#422f04", items: ["Lata de milho", "Chave de metal"] },
 ];
-const items = bins.flatMap((bin) => bin.items.map(([icon, name]) => ({ icon, name, bin })));
+const items = bins.flatMap((bin, row) =>
+  bin.items.map((name, column) => ({ name, bin, illustration: row * 2 + column }))
+);
 const explanations = [
   "Para papel e papelão limpos e secos, como jornais, folhas e caixas.",
   "Para embalagens e outros itens de plástico, como frascos de xampu e copos plásticos.",
@@ -105,6 +107,16 @@ function drop(bin) {
   }
 }
 
+function makeIllustration(item) {
+  const illustration = document.createElement("span");
+  illustration.className = "illustration";
+  illustration.setAttribute("aria-hidden", "true");
+  const column = item.illustration % 4;
+  const row = Math.floor(item.illustration / 4);
+  illustration.style.backgroundPosition = (column * 100 / 3) + "% " + (row * 100) + "%";
+  return illustration;
+}
+
 function reset() {
   guide.hidden = true;
   selected = null;
@@ -122,7 +134,7 @@ function reset() {
     button.type = "button";
     button.className = "item";
     button.item = item;
-    button.innerHTML = '<span aria-hidden="true">' + item.icon + "</span>" + item.name;
+    button.append(makeIllustration(item), item.name);
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", (event) => {
       if (event.detail && draggedButton === button) return;
@@ -149,7 +161,7 @@ document.addEventListener("pointermove", (event) => {
     drag.ghost = document.createElement("div");
     drag.ghost.className = "ghost";
     drag.ghost.setAttribute("aria-hidden", "true");
-    drag.ghost.textContent = drag.button.item.icon + " " + drag.button.item.name;
+    drag.ghost.append(makeIllustration(drag.button.item), drag.button.item.name);
     document.body.append(drag.ghost);
   }
   drag.ghost.style.left = event.clientX + "px";
