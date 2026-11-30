@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recicla! — Jogo da coleta seletiva</title><link rel="stylesheet" href="style.css"><script defer src="game.js"></script></head>
+<body><main>
+<header><span class="brand">♻ RECICLA!</span><button id="reset" type="button">Recomeçar</button></header>
+<section class="intro"><h1>Cada resíduo<br>no seu lugar.</h1><p>Arraste um item para a lixeira da cor certa. Se preferir, toque no item e depois na lixeira.</p></section>
+<section class="board" aria-label="Tabuleiro">
+<div class="score"><strong id="progress"></strong><strong id="first"></strong></div>
+<div class="bins" id="bins"></div>
+<p id="feedback" role="status">Escolha um item para começar.</p>
+<div class="items" id="items"></div>
+</section>
+<footer>Coleta seletiva · <a href="https://www.siam.mg.gov.br/sla/download.pdf?idNorma=291">Código de cores do CONAMA</a></footer>
+</main></body></html>

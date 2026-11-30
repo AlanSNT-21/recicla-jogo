@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+body{margin:0;background:#e4f1e9;color:#133b2e;font:1rem system-ui,sans-serif}
+main{width:min(960px,calc(100% - 24px));margin:auto}
+header,.score{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:20px 4px;border-bottom:1px solid #abc5b4}
+.brand{font-weight:900;letter-spacing:.1em}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:12px;border:1px solid #aac3b4;background:white;padding:8px 12px}
+button:focus-visible,a:focus-visible{outline:3px solid #172f7d;outline-offset:3px}
+.intro{padding:26px 4px}
+h1{font-size:clamp(2.8rem,8vw,5.5rem);line-height:.9;letter-spacing:-.07em;margin:0 0 18px}
+p{line-height:1.5;margin:0}
+.board{background:#f8fcf8;border:1px solid #aac3b4;border-radius:22px;padding:clamp(12px,3vw,26px)}
+.score{font-size:.95rem;margin-bottom:20px}
+.bins,.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,16px)}
+.bin{display:grid;place-items:center;align-content:center;gap:10px;min-width:0;padding:6px 0;border:0;background:#eaf2ec;font-size:.9rem;font-weight:700}
+.bin:hover,.bin.target{background:#d3e7d9}
+.can{position:relative;display:grid;place-items:center;width:70%;height:clamp(55px,11vw,100px);margin-top:20px;background:var(--paint);color:var(--ink,#fff);border-radius:3px 3px 14px 14px;box-shadow:inset 0 -6px #0002;font-size:clamp(1.3rem,5vw,2.7rem)}
+.can::before{content:"";position:absolute;bottom:100%;height:8px;width:112%;background:var(--paint);border-radius:6px}
+.can::after{content:"";position:absolute;bottom:calc(100% + 8px);height:5px;width:33%;background:var(--paint);border-radius:4px 4px 0 0}
+#feedback{margin:16px 0;min-height:3em;font-weight:650}
+.item{display:grid;place-items:center;align-content:center;gap:6px;min-height:92px;padding:6px 2px;font-size:clamp(.82rem,2.5vw,1rem);touch-action:none;user-select:none;cursor:grab}
+.item span{font-size:1.8rem;pointer-events:none}
+.item[aria-pressed=true]{background:#d5ecdc;border-color:#176044;box-shadow:inset 0 0 0 2px #176044}
+.item:disabled{opacity:.55;cursor:default}
+.ghost{position:fixed;pointer-events:none;z-index:2;transform:translate(-50%,-50%);background:white;padding:8px 14px;border-radius:12px;box-shadow:0 4px 20px #0003}
+footer{padding:18px 2px;font-size:.9rem}a{color:inherit}
+@media(max-width:380px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
