@@ -5,12 +5,56 @@ const bins = [
   { color: "Amarela", material: "metal", paint: "#efb827", ink: "#422f04", items: [["🥫","Lata de milho"],["🔑","Chave de metal"]] },
 ];
 const items = bins.flatMap((bin) => bin.items.map(([icon, name]) => ({ icon, name, bin })));
+const explanations = [
+  "Para papel e papelão limpos e secos, como jornais, folhas e caixas.",
+  "Para embalagens e outros itens de plástico, como frascos de xampu e copos plásticos.",
+  "Para embalagens de vidro, como garrafas e potes. Confira a orientação local para vidro quebrado.",
+  "Para itens de metal, como latas de alimentos e bebidas.",
+];
+const guide = document.querySelector("#guide");
+const guideTitle = document.querySelector("#guide-title");
+const guideList = document.querySelector("#guide-list");
+const theme = document.querySelector("#theme");
+const preference = matchMedia("(prefers-color-scheme: dark)");
+let themeChoice;
+try {
+  themeChoice = localStorage.getItem("recicla-theme");
+} catch {
+  // The theme still works for this visit when storage is unavailable.
+}
+
+function applyTheme() {
+  const dark = themeChoice ? themeChoice === "dark" : preference.matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  theme.setAttribute("aria-pressed", String(dark));
+}
+
+theme.addEventListener("click", () => {
+  themeChoice = theme.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+  try {
+    localStorage.setItem("recicla-theme", themeChoice);
+  } catch {
+    // Keep the preference in memory for this visit.
+  }
+  applyTheme();
+});
+preference.addEventListener("change", applyTheme);
+applyTheme();
+
 const rack = document.querySelector("#items");
 const feedback = document.querySelector("#feedback");
 let selected, sorted, first, missed, drag, draggedButton;
 const binButtons = new Map();
 
-for (const bin of bins) {
+for (const [index, bin] of bins.entries()) {
+  const card = document.createElement("li");
+  const title = document.createElement("h3");
+  const explanation = document.createElement("p");
+  card.style.setProperty("--paint", bin.paint);
+  title.textContent = bin.color + " · " + bin.material;
+  explanation.textContent = explanations[index];
+  card.append(title, explanation);
+  guideList.append(card);
   const button = document.createElement("button");
   button.type = "button";
   button.className = "bin";
@@ -53,10 +97,16 @@ function drop(bin) {
   const result = item.name + " vai na lixeira " + bin.color.toLowerCase() + ", de " + bin.material + ".";
   feedback.textContent = sorted === items.length ? result + " Rodada concluída! Você acertou " + first + " de " + items.length + " de primeira." : "Acertou! " + result;
   update();
-  (rack.querySelector("button:not(:disabled)") || document.querySelector("#reset")).focus();
+  if (sorted === items.length) {
+    guide.hidden = false;
+    guideTitle.focus();
+  } else {
+    rack.querySelector("button:not(:disabled)").focus();
+  }
 }
 
 function reset() {
+  guide.hidden = true;
   selected = null;
   sorted = 0;
   first = 0;
