@@ -14,7 +14,7 @@ const explanations = [
   "Para itens de metal, como latas de alimentos e bebidas.",
 ];
 const guide = document.querySelector("#guide");
-const guideTitle = document.querySelector("#guide-title");
+
 const guideList = document.querySelector("#guide-list");
 const theme = document.querySelector("#theme");
 const preference = matchMedia("(prefers-color-scheme: dark)");
@@ -45,7 +45,7 @@ applyTheme();
 
 const rack = document.querySelector("#items");
 const feedback = document.querySelector("#feedback");
-let selected, sorted, first, missed, drag, draggedButton;
+let selected, sorted, first, missed, wrong, drag, draggedButton;
 const binButtons = new Map();
 
 for (const [index, bin] of bins.entries()) {
@@ -88,6 +88,7 @@ function drop(bin) {
   const item = button.item;
   if (item.bin !== bin) {
     missed.add(item);
+    wrong += 1;
     feedback.textContent = item.name + " vai na lixeira " + item.bin.color.toLowerCase() + ", de " + item.bin.material + ". Tente nessa cor.";
     return;
   }
@@ -101,7 +102,7 @@ function drop(bin) {
   update();
   if (sorted === items.length) {
     guide.hidden = false;
-    guideTitle.focus();
+    showResults();
   } else {
     rack.querySelector("button:not(:disabled)").focus();
   }
@@ -119,9 +120,12 @@ function makeIllustration(item) {
 
 function reset() {
   guide.hidden = true;
+  results.hidden = true;
+  shareStatus.textContent = "";
   selected = null;
   sorted = 0;
   first = 0;
+  wrong = 0;
   missed = new Set();
   rack.replaceChildren();
   const order = [...items];
@@ -185,5 +189,66 @@ function endDrag(event) {
 
 document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", endDrag);
+const results = document.querySelector("#results");
+const shareButton = document.querySelector("#share-result");
+const shareStatus = document.querySelector("#share-status");
+const download = document.querySelector("#download-result");
+const whatsapp = document.querySelector("#whatsapp-result");
+let imageFile;
+let shareText;
+
+function showResults() {
+  const total = items.length;
+  const retryLabel = missed.size === 1 ? "item refeito" : "itens refeitos";
+  const wrongLabel = wrong === 1 ? "tentativa incorreta" : "tentativas incorretas";
+  const score = first + " de " + total + " acertos de primeira";
+  const retries = missed.size + " " + retryLabel + " · " + wrong + " " + wrongLabel;
+  document.querySelector("#results-summary").textContent = score + " · " + retries;
+  shareText = "Joguei o Recicla! " + score + ". " + retries + ". https://recicla-jogo.vercel.app";
+  whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 720;
+  canvas.height = 500;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#143b30";
+  ctx.fillRect(0, 0, 720, 500);
+  ctx.fillStyle = "#e6f4e9";
+  ctx.fillRect(24, 24, 672, 452);
+  ctx.fillStyle = "#143b30";
+  ctx.font = "bold 42px system-ui, sans-serif";
+  ctx.fillText("Recicla!", 60, 92);
+  ctx.font = "bold 92px system-ui, sans-serif";
+  ctx.fillText(first + " / " + total, 60, 220);
+  ctx.font = "bold 34px system-ui, sans-serif";
+  ctx.fillText("Acertos de primeira", 60, 272);
+  ctx.font = "27px system-ui, sans-serif";
+  ctx.fillText(missed.size + " " + retryLabel, 60, 326);
+  ctx.fillText(wrong + " " + wrongLabel, 60, 365);
+  ctx.font = "24px system-ui, sans-serif";
+  ctx.fillText("recicla-jogo.vercel.app", 60, 437);
+  const png = canvas.toDataURL("image/png");
+  download.href = png;
+  const bytes = Uint8Array.from(atob(png.split(",")[1]), (char) => char.charCodeAt(0));
+  imageFile = new File([bytes], "resultado-recicla.png", { type: "image/png" });
+  results.hidden = false;
+  document.querySelector("#results-title").focus();
+}
+
+shareButton.addEventListener("click", async () => {
+  if (!navigator.canShare?.({ files: [imageFile] })) {
+    download.click();
+    shareStatus.textContent = "Imagem baixada. Abra o WhatsApp e anexe o arquivo na conversa.";
+    return;
+  }
+
+  try {
+    await navigator.share({ files: [imageFile], title: "Meu resultado no Recicla!", text: shareText });
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      shareStatus.textContent = "Use Baixar imagem e envie o arquivo pela conversa do WhatsApp.";
+    }
+  }
+});
 document.querySelector("#reset").addEventListener("click", reset);
 reset();

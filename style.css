@@ -52,3 +52,6 @@ footer{padding:18px 2px;font-size:.9rem}a{color:inherit}
 [data-theme=dark] .bin:hover,[data-theme=dark] .bin.target,[data-theme=dark] .item:not(:disabled):hover,[data-theme=dark] .item[aria-pressed=true]{background:#31594a}
 [data-theme=dark] .item[aria-pressed=true]{border-color:#91dea9;box-shadow:inset 0 0 0 2px #91dea9}
 [data-theme=dark] button:focus-visible,[data-theme=dark] a:focus-visible{outline-color:#c3d5ff}
+.result-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+.result-actions button{font-weight:700}
+#share-status:not(:empty){margin-top:10px}
