@@ -12,13 +12,10 @@
 </head>
 <body>
   <div class="idex-header">
-    <div class="idex-inner">
-      <a class="idex-logo" href="./" aria-label="IDEX, início">IDEX</a>
-      <nav class="idex-nav" aria-label="Jogos do IDEX">
-        <a href="./">Recicla!</a>
-        <a href="sudoku.html" aria-current="page">Sudoku</a>
-      </nav>
-    </div>
+    <nav class="idex-nav" aria-label="Jogos do IDEX">
+      <a href="./">Recicla!</a>
+      <a href="sudoku.html" aria-current="page">Sudoku</a>
+    </nav>
   </div>
   <main class="sudoku-page">
     <div class="page-heading">
@@ -53,14 +50,22 @@
           <div class="music-heading">
             <div class="record-art" aria-hidden="true"><span></span></div>
             <div>
-              <h2 id="music-title">Lo-fi</h2>
-              <p>Depois da chuva</p>
+              <h2 id="music-title">Playlist lo-fi</h2>
+              <p id="music-track" aria-live="polite">Depois da chuva</p>
             </div>
+          </div>
+          <div class="music-controls" role="group" aria-label="Reprodução">
+            <button type="button" class="music-skip" id="music-prev" aria-label="Faixa anterior"><span aria-hidden="true"></span></button>
             <button type="button" class="music-play" id="music-play" aria-label="Tocar lo-fi"><span aria-hidden="true"></span></button>
+            <button type="button" class="music-skip next" id="music-next" aria-label="Próxima faixa"><span aria-hidden="true"></span></button>
           </div>
           <label class="volume"><span>Volume</span><input id="music-volume" type="range" min="0" max="100" value="35"></label>
+          <details class="music-list">
+            <summary>Ver faixas <span id="music-count"></span></summary>
+            <ol id="music-tracks"></ol>
+          </details>
           <p class="music-status" id="music-status" role="status"></p>
-          <audio id="lofi" src="depois-da-chuva.mp3" preload="none" loop></audio>
+          <audio id="lofi" preload="none"></audio>
         </section>
         <p class="keyboard-guide">Use as setas para navegar e as teclas de 1 a 9 para preencher.</p>
       </aside>

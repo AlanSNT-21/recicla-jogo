@@ -1,49 +1,24 @@
 .idex-header {
+  display: flex;
+  justify-content: center;
+  min-height: 66px;
   background: #232e27;
   color: #fff9ec;
   font: 600 .9375rem/1.2 system-ui, sans-serif;
-  min-height: 66px;
 }
-.idex-inner {
-  width: min(1096px, calc(100% - 40px));
-  min-height: inherit;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 5vw, 68px);
-}
-.idex-logo {
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-  text-decoration: none;
-  color: inherit;
-  font-size: 1.4rem;
-  letter-spacing: .13em;
-  font-weight: 850;
-}
-.idex-logo::before {
-  content: "";
-  width: 15px;
-  aspect-ratio: 1;
-  background: conic-gradient(#bbcc96 0 25%, transparent 0 50%, #bbcc96 0 75%, transparent 0);
-  border: 1px solid #bbcc96;
-  transform: rotate(45deg);
-}
-.idex-nav { display: flex; align-items: stretch; align-self: stretch; gap: 4px; }
+.idex-nav { display: flex; align-items: stretch; gap: 4px; }
 .idex-nav a {
   display: grid;
   place-content: center;
+  min-width: 6.5rem;
   color: #dce2d6;
   text-decoration: none;
-  padding: 0 clamp(10px, 2vw, 22px);
+  padding: 3px 1rem 0;
   border-bottom: 3px solid transparent;
-  padding-top: 3px;
 }
 .idex-nav a:hover { background: #344238; color: white; }
 .idex-nav [aria-current="page"] { border-color: #bbcc96; color: #fff9ec; }
 .idex-header a:focus-visible { outline: 2px solid #d6e5ad; outline-offset: -4px; }
 @media (max-width: 420px) {
-  .idex-inner { width: calc(100% - 28px); }
   .idex-header { min-height: 56px; }
 }

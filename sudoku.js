@@ -13,6 +13,18 @@ const musicButton = document.querySelector("#music-play");
 const volume = document.querySelector("#music-volume");
 const musicStatus = document.querySelector("#music-status");
 const storageKey = "idex-sudoku-v1";
+const tracks = [
+  ["Depois da chuva","depois-da-chuva"],
+  ["Café de domingo","cafe-de-domingo"],
+  ["Janela aberta","janela-aberta"],
+  ["Luz de fim de tarde","luz-de-fim-de-tarde"],
+  ["Ruas de madrugada","ruas-de-madrugada"],
+  ["Páginas ao vento","paginas-ao-vento"],
+  ["Chá com mel","cha-com-mel"],
+  ["Vagalumes","vagalumes"],
+  ["Entre nuvens","entre-nuvens"],
+  ["A cidade dorme","a-cidade-dorme"]
+];
 const cells = [];
 const numberButtons = [];
 let saved = {};
@@ -28,6 +40,7 @@ const games = saved.games && typeof saved.games === "object" ? saved.games : {};
 let game;
 let selected;
 let notesMode = false;
+let trackIndex = Number.isInteger(saved.track) && saved.track >= 0 && saved.track < tracks.length ? saved.track : 0;
 
 for (let row = 0; row < 9; row += 1) {
   const rowElement = document.createElement("div");
@@ -68,7 +81,7 @@ function validGame(candidate) {
 
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ difficulty, games, volume: Number(volume.value) }));
+    localStorage.setItem(storageKey, JSON.stringify({ difficulty, games, volume: Number(volume.value), track: trackIndex }));
   } catch {
     // Progress is still available for the current visit.
   }
@@ -231,30 +244,70 @@ volume.addEventListener("input", () => {
   audio.volume = Number(volume.value) / 100;
   save();
 });
+
+const trackTitle = document.querySelector("#music-track");
+const trackList = document.querySelector("#music-tracks");
+document.querySelector("#music-count").textContent = tracks.length + " faixas";
+
+const trackButtons = tracks.map(([title], index) => {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  const order = document.createElement("span");
+  button.type = "button";
+  order.setAttribute("aria-hidden", "true");
+  order.textContent = String(index + 1).padStart(2, "0");
+  button.append(order, title);
+  button.addEventListener("click", () => setTrack(index, true));
+  item.append(button);
+  trackList.append(item);
+  return button;
+});
+
 function syncPlayer() {
   musicButton.toggleAttribute("data-playing", !audio.paused);
   musicButton.setAttribute("aria-label", audio.paused ? "Tocar lo-fi" : "Pausar lo-fi");
 }
-musicButton.addEventListener("click", async () => {
+
+async function playTrack() {
   musicStatus.textContent = "";
-  if (!audio.paused) {
-    audio.pause();
-    return;
-  }
   try {
     await audio.play();
   } catch (error) {
     if (error.name !== "AbortError") musicStatus.textContent = "Não foi possível tocar a faixa. Tente novamente.";
   }
+}
+
+function setTrack(index, shouldPlay) {
+  trackIndex = (index + tracks.length) % tracks.length;
+  const [title, file] = tracks[trackIndex];
+  trackTitle.textContent = title;
+  musicStatus.textContent = "";
+  if (audio.getAttribute("src") !== file + ".mp3") audio.src = file + ".mp3";
+  trackButtons.forEach((button, position) => {
+    if (position === trackIndex) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  });
+  syncPlayer();
+  save();
+  if (shouldPlay) void playTrack();
+}
+
+musicButton.addEventListener("click", () => {
+  if (audio.paused) void playTrack();
+  else audio.pause();
 });
+document.querySelector("#music-prev").addEventListener("click", () => setTrack(trackIndex - 1, !audio.paused));
+document.querySelector("#music-next").addEventListener("click", () => setTrack(trackIndex + 1, !audio.paused));
 audio.addEventListener("play", syncPlayer);
 audio.addEventListener("pause", syncPlayer);
+audio.addEventListener("ended", () => setTrack(trackIndex + 1, true));
 audio.addEventListener("error", () => {
   syncPlayer();
   musicStatus.textContent = "A faixa está indisponível no momento.";
 });
 
 start(difficulty);
+setTrack(trackIndex, false);
 window.setInterval(() => {
   if (document.hidden || game.solved) return;
   game.seconds += 1;
