@@ -21,7 +21,7 @@ function groupedOrder() {
   return shuffled([0, 1, 2]).flatMap(group => shuffled([0, 1, 2]).map(offset => group * 3 + offset));
 }
 
-export function countSolutions(puzzle) {
+function searchPuzzle(puzzle, limit, onSolution) {
   const board = [...puzzle];
   const rows = Array(9).fill(0);
   const columns = Array(9).fill(0);
@@ -54,13 +54,14 @@ export function countSolutions(puzzle) {
     }
     if (next === -1) {
       solutions += 1;
+      onSolution?.(board);
       return;
     }
     const row = rowOf(next), column = columnOf(next), box = boxOf(next);
-    while (options && solutions < 2) {
+    while (options && solutions < limit) {
       const bit = options & -options;
       options ^= bit;
-      board[next] = bit;
+      board[next] = 31 - Math.clz32(bit);
       rows[row] |= bit;
       columns[column] |= bit;
       boxes[box] |= bit;
@@ -73,6 +74,48 @@ export function countSolutions(puzzle) {
   }
   search();
   return solutions;
+}
+
+export function countSolutions(puzzle) {
+  return searchPuzzle(puzzle, 2);
+}
+
+const units = [
+  { name: "linha", group: rowOf },
+  { name: "coluna", group: columnOf },
+  { name: "bloco", group: boxOf }
+].flatMap(({ name, group }) => Array.from({ length: 9 }, (_, unit) => ({
+  label: name + " " + (unit + 1),
+  region: indices.filter(index => group(index) === unit)
+})));
+
+export function findHint(clues, board) {
+  let solution;
+  searchPuzzle(clues, 1, result => { solution = [...result]; });
+  if (!solution) return;
+  const wrong = indices.find(index => board[index] && board[index] !== solution[index]);
+  if (wrong !== undefined) {
+    return { ...units[18 + boxOf(wrong)], index: wrong, value: solution[wrong], reason: "review" };
+  }
+
+  const candidates = board.map((value, index) => value ? [] : [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(number =>
+    !peers[index].some(peer => board[peer] === number)
+  ));
+  const single = candidates.findIndex(options => options.length === 1);
+  if (single !== -1) {
+    return { ...units[18 + boxOf(single)], index: single, value: candidates[single][0], reason: "cell" };
+  }
+
+  for (const unit of units) {
+    for (let number = 1; number <= 9; number += 1) {
+      const spots = unit.region.filter(index => candidates[index].includes(number));
+      if (spots.length === 1) return { ...unit, index: spots[0], value: number, reason: "unit" };
+    }
+  }
+
+  const index = indices.filter(cell => candidates[cell].length)
+    .sort((first, second) => candidates[first].length - candidates[second].length)[0];
+  if (index !== undefined) return { ...units[18 + boxOf(index)], index, value: solution[index], reason: "trial" };
 }
 
 function makePuzzle(difficulty) {

@@ -1,4 +1,5 @@
-import { boxOf, columnOf, createPuzzle, peers, rowOf } from "./sudoku-engine.mjs";
+import { boxOf, columnOf, createPuzzle, findHint, peers, rowOf } from "./sudoku-engine.mjs";
+import { createMusicFade } from "./music-fade.mjs";
 
 const grid = document.querySelector("#sudoku-grid");
 const pad = document.querySelector("#number-pad");
@@ -54,6 +55,11 @@ const games = saved.games && typeof saved.games === "object" ? saved.games : {};
 let game;
 let selected;
 let notesMode = false;
+let zenMode = saved.zen === true;
+let focusMode = saved.focus === true;
+let repeatTrack = saved.repeatTrack === true;
+let hint;
+let hintStep = 0;
 let activePlaylist = Object.hasOwn(playlists, saved.playlist) ? saved.playlist : "lofi";
 const trackChoices = {
   lofi: savedPosition("lofi", saved.tracks?.lofi ?? saved.track),
@@ -104,7 +110,8 @@ function validGame(candidate) {
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      difficulty, games, volume: Number(volume.value), playlist: activePlaylist, tracks: trackChoices
+      difficulty, games, volume: Number(volume.value), playlist: activePlaylist, tracks: trackChoices,
+      zen: zenMode, focus: focusMode, repeatTrack
     }));
   } catch {
     // Progress is still available for the current visit.
@@ -112,6 +119,8 @@ function save() {
 }
 
 function start(level, replace = false) {
+  clearHint();
+  status.removeAttribute("data-celebrate");
   difficulty = level;
   if (replace || !validGame(games[level])) {
     const clues = createPuzzle(level);
@@ -144,6 +153,8 @@ function renderCell(cell, index) {
   cell.classList.toggle("related", peers[selected].includes(index));
   cell.classList.toggle("same", Boolean(value && value === activeValue));
   cell.classList.toggle("conflict", Boolean(conflicts(index)));
+  cell.classList.toggle("hint-region", hintStep === 1 && hint.region.includes(index));
+  cell.classList.toggle("hint-cell", hintStep > 1 && hint.index === index);
   cell.tabIndex = marked ? 0 : -1;
   cell.setAttribute("aria-selected", String(marked));
   cell.setAttribute("aria-readonly", String(given || Boolean(game.solved)));
@@ -185,8 +196,8 @@ function render() {
   undoButton.disabled = !game.history.length;
   elapsed.textContent = formatTime(game.seconds);
   status.toggleAttribute("data-completed", Boolean(game.solved));
-  const message = game.solved ? "Sudoku resolvido em " + formatTime(game.seconds) + "!" :
-    game.board.some((_, index) => conflicts(index)) ? "Há números repetidos nas células marcadas." : "";
+  const message = game.solved ? "Tabuleiro concluído" :
+    !zenMode && game.board.some((_, index) => conflicts(index)) ? "Há números repetidos nas células marcadas." : "";
   if (status.textContent !== message) status.textContent = message;
 }
 
@@ -200,10 +211,12 @@ function enter(number) {
   const nextNotes = annotate ? previousNotes ^ (1 << (number - 1)) : 0;
   if (previousValue === nextValue && previousNotes === nextNotes) return;
 
+  clearHint();
   game.history.push({ index: selected, value: previousValue, notes: previousNotes });
   game.board[selected] = nextValue;
   game.notes[selected] = nextNotes;
   game.solved = game.board.every(Boolean) && !game.board.some((_, index) => conflicts(index));
+  status.toggleAttribute("data-celebrate", game.solved);
   render();
   save();
 }
@@ -211,6 +224,8 @@ function enter(number) {
 function undo() {
   const entry = game.history.pop();
   if (!entry) return;
+  clearHint();
+  status.removeAttribute("data-celebrate");
   game.board[entry.index] = entry.value;
   game.notes[entry.index] = entry.notes;
   game.solved = false;
@@ -223,6 +238,83 @@ function toggleNotes() {
   notesMode = !notesMode;
   render();
 }
+
+const hintButton = document.querySelector("#hint-next");
+const hintClose = document.querySelector("#hint-close");
+const hintMessage = document.querySelector("#hint-message");
+const modeZen = document.querySelector("#mode-zen");
+const modeFocus = document.querySelector("#mode-focus");
+const page = document.querySelector(".sudoku-page");
+
+function applyModes() {
+  page.toggleAttribute("data-zen", zenMode);
+  page.toggleAttribute("data-focus", focusMode);
+  modeZen.setAttribute("aria-pressed", String(zenMode));
+  modeFocus.setAttribute("aria-pressed", String(focusMode));
+}
+
+function clearHint() {
+  hint = undefined;
+  hintStep = 0;
+  hintMessage.textContent = "";
+  hintButton.textContent = "Pedir dica";
+  hintButton.disabled = false;
+  hintClose.hidden = true;
+}
+
+function hintText() {
+  if (hintStep === 1) return "Observe a região marcada no tabuleiro (" + hint.label + ").";
+  const location = "Linha " + (rowOf(hint.index) + 1) + ", coluna " + (columnOf(hint.index) + 1) + ". ";
+  if (hintStep === 3) return location + "O número dessa casa é " + hint.value + ".";
+  switch (hint.reason) {
+    case "review":
+      return location + "O número colocado nessa casa impede completar o tabuleiro. Experimente apagá-lo e compare com as outras casas.";
+    case "cell":
+      return location + "Oito números já aparecem na mesma linha, coluna ou bloco. Só resta uma opção para a casa marcada.";
+    case "unit":
+      return location + "Um dos números que faltam nessa região cabe em uma única casa. Compare as opções das casas vazias.";
+    default:
+      return location + "Há mais de um candidato para essa casa. Teste cada opção mantendo as regras. Só uma delas permite completar o tabuleiro.";
+  }
+}
+
+hintButton.addEventListener("click", () => {
+  if (game.solved) return;
+  hint ??= findHint(game.clues, game.board);
+  if (!hint) {
+    hintMessage.textContent = "Nenhuma dica disponível para este tabuleiro.";
+    hintClose.hidden = false;
+    return;
+  }
+  hintStep = Math.min(3, hintStep + 1);
+  hintMessage.textContent = hintText();
+  hintButton.textContent = ["Pedir dica", "Ver raciocínio", "Revelar número", "Número revelado"][hintStep];
+  hintButton.disabled = hintStep === 3;
+  hintClose.hidden = false;
+  if (hintStep === 3) hintClose.focus();
+  render();
+});
+
+hintClose.addEventListener("click", () => {
+  clearHint();
+  render();
+  hintButton.focus();
+});
+
+modeZen.addEventListener("click", () => {
+  zenMode = !zenMode;
+  applyModes();
+  render();
+  save();
+});
+
+modeFocus.addEventListener("click", () => {
+  focusMode = !focusMode;
+  if (focusMode) clearHint();
+  applyModes();
+  render();
+  save();
+});
 
 levels.forEach(button => button.addEventListener("click", () => {
   if (button.dataset.level !== difficulty) start(button.dataset.level);
@@ -263,9 +355,9 @@ grid.addEventListener("keydown", event => {
 });
 
 if (Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 100) volume.value = saved.volume;
-audio.volume = Number(volume.value) / 100;
+const fade = createMusicFade(audio, () => Number(volume.value) / 100);
 volume.addEventListener("input", () => {
-  audio.volume = Number(volume.value) / 100;
+  fade.update();
   save();
 });
 
@@ -310,6 +402,7 @@ function syncPlayer() {
 
 async function playTrack() {
   musicStatus.textContent = "";
+  fade.prepare();
   try {
     await audio.play();
   } catch (error) {
@@ -324,7 +417,10 @@ function setTrack(index, shouldPlay) {
   const [title, file] = tracks[position];
   trackTitle.textContent = title;
   musicStatus.textContent = "";
-  if (audio.getAttribute("src") !== file + ".mp3") audio.src = file + ".mp3";
+  if (audio.getAttribute("src") !== file + ".mp3") {
+    fade.update(true);
+    audio.src = file + ".mp3";
+  }
   trackList.querySelectorAll("button").forEach((button, trackIndex) => {
     if (trackIndex === position) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
@@ -359,12 +455,27 @@ document.querySelector("#music-prev").addEventListener("click", () => setTrack(t
 document.querySelector("#music-next").addEventListener("click", () => setTrack(trackChoices[activePlaylist] + 1, !audio.paused));
 audio.addEventListener("play", syncPlayer);
 audio.addEventListener("pause", syncPlayer);
-audio.addEventListener("ended", () => setTrack(trackChoices[activePlaylist] + 1, true));
+const repeat = document.querySelector("#music-repeat");
+repeat.setAttribute("aria-pressed", String(repeatTrack));
+repeat.addEventListener("click", () => {
+  repeatTrack = !repeatTrack;
+  repeat.setAttribute("aria-pressed", String(repeatTrack));
+  save();
+});
+audio.addEventListener("ended", () => {
+  if (repeatTrack) {
+    audio.currentTime = 0;
+    void playTrack();
+  } else {
+    setTrack(trackChoices[activePlaylist] + 1, true);
+  }
+});
 audio.addEventListener("error", () => {
   syncPlayer();
   musicStatus.textContent = "A faixa está indisponível no momento.";
 });
 
+applyModes();
 start(difficulty);
 showPlaylist(activePlaylist, false);
 window.setInterval(() => {

@@ -28,6 +28,10 @@
         </div>
       </div>
       <p>Preencha a grade com os números de 1 a 9. Cada linha, coluna e bloco usa cada número uma única vez.</p>
+      <div class="play-modes" role="group" aria-label="Modos de jogo">
+        <button type="button" id="mode-zen" aria-pressed="false">Modo Zen</button>
+        <button type="button" id="mode-focus" aria-pressed="false">Modo Foco</button>
+      </div>
     </div>
     <div class="game-layout">
       <section class="puzzle" aria-label="Partida de Sudoku">
@@ -41,6 +45,13 @@
         </div>
         <div class="sudoku-grid" id="sudoku-grid" role="grid" aria-label="Tabuleiro de Sudoku"></div>
         <p class="game-status" id="game-status" role="status"></p>
+        <div class="hints">
+          <div class="hint-actions">
+            <button type="button" id="hint-next">Pedir dica</button>
+            <button type="button" id="hint-close" hidden>Fechar dica</button>
+          </div>
+          <p class="hint-message" id="hint-message" role="status"></p>
+        </div>
       </section>
       <aside class="controls" aria-label="Controles do Sudoku">
         <section class="panel play-panel" aria-labelledby="numbers-title">
@@ -71,6 +82,7 @@
               <button type="button" class="music-play" id="music-play" aria-label="Tocar lo-fi"><span aria-hidden="true"></span></button>
               <button type="button" class="music-skip next" id="music-next" aria-label="Próxima faixa"><span aria-hidden="true"></span></button>
             </div>
+            <button type="button" class="music-repeat" id="music-repeat" aria-pressed="false">Repetir faixa</button>
             <label class="volume"><span>Volume</span><input id="music-volume" type="range" min="0" max="100" value="35"></label>
             <details class="music-list">
               <summary>Ver faixas <span id="music-count"></span></summary>
