@@ -57,22 +57,28 @@
           <div class="music-heading">
             <div class="record-art" aria-hidden="true"><span></span></div>
             <div>
-              <h2 id="music-title">Playlist lo-fi</h2>
+              <h2 id="music-title">Música</h2>
               <p id="music-track" aria-live="polite">Depois da chuva</p>
             </div>
           </div>
-          <div class="music-controls" role="group" aria-label="Reprodução">
-            <button type="button" class="music-skip" id="music-prev" aria-label="Faixa anterior"><span aria-hidden="true"></span></button>
-            <button type="button" class="music-play" id="music-play" aria-label="Tocar lo-fi"><span aria-hidden="true"></span></button>
-            <button type="button" class="music-skip next" id="music-next" aria-label="Próxima faixa"><span aria-hidden="true"></span></button>
+          <div class="music-tabs" role="tablist" aria-label="Estilo da playlist">
+            <button type="button" id="music-tab-lofi" role="tab" data-playlist="lofi" aria-selected="true" aria-controls="music-playlist">Lo-fi</button>
+            <button type="button" id="music-tab-instrumental" role="tab" data-playlist="instrumental" aria-selected="false" aria-controls="music-playlist" tabindex="-1">Instrumental</button>
           </div>
-          <label class="volume"><span>Volume</span><input id="music-volume" type="range" min="0" max="100" value="35"></label>
-          <details class="music-list">
-            <summary>Ver faixas <span id="music-count"></span></summary>
-            <ol id="music-tracks"></ol>
-          </details>
-          <p class="music-status" id="music-status" role="status"></p>
-          <audio id="lofi" preload="none"></audio>
+          <div id="music-playlist" role="tabpanel" aria-labelledby="music-tab-lofi">
+            <div class="music-controls" role="group" aria-label="Reprodução">
+              <button type="button" class="music-skip" id="music-prev" aria-label="Faixa anterior"><span aria-hidden="true"></span></button>
+              <button type="button" class="music-play" id="music-play" aria-label="Tocar lo-fi"><span aria-hidden="true"></span></button>
+              <button type="button" class="music-skip next" id="music-next" aria-label="Próxima faixa"><span aria-hidden="true"></span></button>
+            </div>
+            <label class="volume"><span>Volume</span><input id="music-volume" type="range" min="0" max="100" value="35"></label>
+            <details class="music-list">
+              <summary>Ver faixas <span id="music-count"></span></summary>
+              <ol id="music-tracks"></ol>
+            </details>
+            <p class="music-status" id="music-status" role="status"></p>
+          </div>
+          <audio id="music-audio" preload="none"></audio>
         </section>
         <p class="keyboard-guide">Use as setas para navegar e as teclas de 1 a 9 para preencher.</p>
       </aside>

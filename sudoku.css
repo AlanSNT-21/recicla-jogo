@@ -77,6 +77,13 @@ h1 { font: 400 clamp(3.25rem, 8vw, 5rem)/1 var(--serif); letter-spacing: -.055em
 .new-game:hover { background: #435943; }
 .music-heading { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 11px; align-items: center; }
 .music-heading p { color: var(--muted); font-size: .875rem; }
+.music-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 13px; padding: 3px; background: #eae3d3; border: 1px solid var(--line); border-radius: 8px; }
+.music-tabs button { min-height: 40px; padding: 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; font-size: .875rem; font-weight: 650; }
+.music-tabs button:hover { background: #fcf8ec; }
+.music-tabs [aria-selected="true"] { background: #fcf9ef; border-color: #c6c5a9; color: #394d2c; }
+[data-theme="dark"] .music-tabs { background: #292e25; }
+[data-theme="dark"] .music-tabs button:hover { background: #373f32; }
+[data-theme="dark"] .music-tabs [aria-selected="true"] { background: #3b4734; border-color: #768a65; color: #def0c5; }
 .record-art { width: 48px; aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; background: #cbd2a9; border: 1px solid #adb990; }
 .record-art span { width: 31px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f2e4ad 0 8%, #8c9a67 9% 25%, #333c2e 26% 34%, #59644c 35% 39%, #333c2e 40% 54%, #59644c 55% 59%, #333c2e 60%); }
 .music-play { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #c2c8a9; background: #e7ebd5; color: #354737; }
