@@ -1,7 +1,17 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recicla! — Jogo da coleta seletiva</title><link rel="stylesheet" href="style.css"><script defer src="game.js"></script></head>
-<body><main>
+<title>Recicla! — Jogo da coleta seletiva</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="hub.css"><script defer src="game.js"></script></head>
+<body>
+<div class="idex-header">
+  <div class="idex-inner">
+    <a class="idex-logo" href="./" aria-label="IDEX, início">IDEX</a>
+    <nav class="idex-nav" aria-label="Jogos do IDEX">
+      <a href="./" aria-current="page">Recicla!</a>
+      <a href="sudoku.html">Sudoku</a>
+    </nav>
+  </div>
+</div>
+<main>
 <header><span class="brand">♻ RECICLA!</span><div class="actions"><button id="theme" type="button" aria-pressed="false">Modo escuro</button><button id="reset" type="button">Recomeçar</button></div></header>
 <section class="intro"><h1>Cada resíduo<br>no seu lugar.</h1><p>Arraste um item para a lixeira da cor certa. Se preferir, toque no item e depois na lixeira.</p></section>
 <section class="board" aria-label="Tabuleiro">
