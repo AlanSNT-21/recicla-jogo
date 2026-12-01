@@ -6,6 +6,7 @@
   <meta name="description" content="Jogue Sudoku em três dificuldades e ouça lo-fi no IDEX.">
   <meta name="theme-color" content="#232e27">
   <title>Sudoku · IDEX</title>
+  <script src="sudoku-theme.js"></script>
   <link rel="stylesheet" href="hub.css">
   <link rel="stylesheet" href="sudoku.css">
   <script type="module" src="sudoku.js"></script>
@@ -19,7 +20,13 @@
   </div>
   <main class="sudoku-page">
     <div class="page-heading">
-      <h1>Sudoku</h1>
+      <div class="page-heading-top">
+        <h1>Sudoku</h1>
+        <div class="theme-picker" id="sudoku-theme" role="group" aria-label="Tema do Sudoku">
+          <button type="button" value="light" aria-pressed="true">Claro</button>
+          <button type="button" value="dark" aria-pressed="false">Escuro</button>
+        </div>
+      </div>
       <p>Preencha a grade com os números de 1 a 9. Cada linha, coluna e bloco usa cada número uma única vez.</p>
     </div>
     <div class="game-layout">
